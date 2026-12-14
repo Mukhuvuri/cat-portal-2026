@@ -1,4 +1,4 @@
-// firebase.js - Shared Database for CAT Portal
+// Firebase - NEW PROJECT cat-portal-2026
 const firebaseConfig = {
   apiKey: "AIzaSyDHzCtyxLR6D_yVk6VfqCHWvMuPea_8X_k",
   authDomain: "cat-portal-2026.firebaseapp.com",
@@ -10,34 +10,59 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const cloudDoc = db.collection("cat-portal").doc("main");
-async function cloudSave() {
-  try {
-    let data = {};
-    ["catUsers","catContents","catQuizzes","catTasks","catAnnounces","catQuizResults","catPATSubmissions","catPATPhases","catNotifications","catQuestions","catManualMarks","catLoginAttempts","catAdminCreds"].forEach(k => {
-      data[k] = localStorage.getItem(k) || "[]";
+
+// ALL keys we want to sync to cloud
+const CLOUD_KEYS = ["catAnnounces","catUsers","catContent","catNotifications","catCurrentUser","catPending","catLearners"];
+
+let isSyncingFromCloud = false;
+
+// 1. SAVE everything to cloud
+async function saveCloud(){
+  try{
+    const data = {};
+    CLOUD_KEYS.forEach(k => {
+      const v = localStorage.getItem(k);
+      if(v) data[k] = v;
     });
-    data.updatedAt = new Date().toISOString();
-    await cloudDoc.set(data);
-  } catch(e) { console.log("Cloud save failed", e); }
+    // also save announces array if it exists as variable
+    if(typeof announces !== 'undefined') data["catAnnounces"] = JSON.stringify(announces);
+    if(typeof contents !== 'undefined') data["catContent"] = JSON.stringify(contents);
+    await cloudDoc.set(data, {merge:true});
+    console.log("☁️ Saved to cloud");
+  }catch(e){ console.log("Cloud save error:", e.message); }
 }
-async function cloudLoad() {
-  try {
-    let snap = await cloudDoc.get();
-    if (!snap.exists) { await cloudSave(); return; }
-    let data = snap.data(); let changed = false;
+
+// 2. LOAD from cloud on start
+async function loadCloud(){
+  try{
+    const doc = await cloudDoc.get();
+    if(!doc.exists) { console.log("No cloud data yet"); return; }
+    const data = doc.data();
+    isSyncingFromCloud = true;
     Object.keys(data).forEach(k => {
-      if (k === "updatedAt") return;
-      if (localStorage.getItem(k) !== data[k]) { localStorage.setItem(k, data[k]); changed = true; }
+      localStorage.setItem(k, data[k]);
     });
-    if (changed) location.reload();
-  } catch(e) { console.log("Cloud load failed", e); }
+    // update in-memory arrays if they exist
+    if(data["catAnnounces"]) { try{ announces = JSON.parse(data["catAnnounces"]); }catch(e){} }
+    if(data["catContent"]) { try{ contents = JSON.parse(data["catContent"]); }catch(e){} }
+    isSyncingFromCloud = false;
+    console.log("☁️ Loaded from cloud");
+    if(typeof renderAnnounces === 'function') renderAnnounces();
+    if(typeof renderContent === 'function') renderContent();
+  }catch(e){ console.log("Cloud load error:", e.message); }
 }
-setInterval(cloudLoad, 10000);
-let _origSet = localStorage.setItem.bind(localStorage);
-localStorage.setItem = function(k, v) {
-  _origSet(k, v);
-  if (k.startsWith("cat")) {
-    clearTimeout(window._cloudTimer);
-    window._cloudTimer = setTimeout(cloudSave, 1000);
-  }
-};
+
+// 3. LIVE SYNC - when another device changes, update this device
+cloudDoc.onSnapshot((doc)=>{
+  if(!doc.exists || isSyncingFromCloud) return;
+  const data = doc.data();
+  Object.keys(data).forEach(k => {
+    localStorage.setItem(k, data[k]);
+  });
+  if(data["catAnnounces"]) { try{ announces = JSON.parse(data["catAnnounces"]); }catch(e){} }
+  if(typeof renderAnnounces === 'function') renderAnnounces();
+  console.log("☁️ Live update from cloud");
+});
+
+// Load cloud when page opens
+loadCloud();
