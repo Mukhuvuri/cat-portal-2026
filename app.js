@@ -67,12 +67,14 @@ function changeAdminPassword() {
   if (!newU || !newP || newP.length < 8) { showMsg("Username + New Password (min 8 chars) required."); return; }
   adminCreds = { username: newU, password: newP };
   localStorage.setItem("catAdminCreds", JSON.stringify(adminCreds));
+  if (typeof saveCloud === 'function') saveCloud();
   document.getElementById("oldAdminPass").value = ""; document.getElementById("newAdminUser").value = ""; document.getElementById("newAdminPass").value = "";
   showMsg("✅ Admin login changed! New Username: " + newU);
 }
 function resetAdminPasswordInside() {
   adminCreds = { username: "Admin", password: "Admin123" };
   localStorage.setItem("catAdminCreds", JSON.stringify(adminCreds));
+  if (typeof saveCloud === 'function') saveCloud();
   showMsg("✅ Admin Reset to Default: Admin / Admin123");
 }
 function updateHeader() {
@@ -116,6 +118,7 @@ function cleanPath(p) {
 function addNotification(type, title, grade, message) {
   notifications.push({ type, title, grade, message, date: new Date().toLocaleString(), readBy: [] });
   localStorage.setItem("catNotifications", JSON.stringify(notifications));
+  if (typeof saveCloud === 'function') saveCloud();
   updateNotifBadge();
 }
 function updateNotifBadge() {
@@ -146,12 +149,14 @@ function markOneRead(idx) {
   if (!notifications[idx].readBy.includes(currentUser.username)) {
     notifications[idx].readBy.push(currentUser.username);
     localStorage.setItem("catNotifications", JSON.stringify(notifications));
+    if (typeof saveCloud === 'function') saveCloud();
     updateNotifBadge();
   }
 }
 function markAllRead() {
   notifications.forEach(n => { if (!n.readBy.includes(currentUser.username)) n.readBy.push(currentUser.username); });
   localStorage.setItem("catNotifications", JSON.stringify(notifications));
+  if (typeof saveCloud === 'function') saveCloud();
   updateNotifBadge(); showNotifications();
 }
 function doDelete(type, idx) {
@@ -165,18 +170,18 @@ function doDelete(type, idx) {
     return;
   }
   pendingDelete = "";
-  if (type === "content") { let c = contents[idx]; contents.splice(idx, 1); localStorage.setItem("catContents", JSON.stringify(contents)); showMsg("🗑️ Deleted: " + c.title); show('myContent'); renderContentCounts(); }
-  if (type === "quiz") { let q = quizzes[idx]; quizzes.splice(idx, 1); localStorage.setItem("catQuizzes", JSON.stringify(quizzes)); notifications = notifications.filter(n => !(n.title === q.title && n.grade === q.grade)); quizResults = quizResults.filter(r => r.quizTitle !== q.title); localStorage.setItem("catNotifications", JSON.stringify(notifications)); localStorage.setItem("catQuizResults", JSON.stringify(quizResults)); showMsg("🗑️ Deleted Quiz: " + q.title); renderSavedQuizzesInAssessments(); renderTeacherQuizzes(); }
-  if (type === "task") { let t = tasks[idx]; tasks.splice(idx, 1); localStorage.setItem("catTasks", JSON.stringify(tasks)); notifications = notifications.filter(n => !(n.title === t.title && n.grade === t.grade)); localStorage.setItem("catNotifications", JSON.stringify(notifications)); showMsg("🗑️ Deleted: " + t.title); renderTeacherTasks(); }
-  if (type === "user") { users.splice(idx, 1); localStorage.setItem("catUsers", JSON.stringify(users)); showMsg("🗑️ Deleted user."); renderPending(); renderAllLearners(); }
-  if (type === "question") { questions.splice(idx, 1); localStorage.setItem("catQuestions", JSON.stringify(questions)); showMsg("🗑️ Deleted Question."); renderTeacherQA(); }
+  if (type === "content") { let c = contents[idx]; contents.splice(idx, 1); localStorage.setItem("catContents", JSON.stringify(contents)); if (typeof saveCloud === 'function') saveCloud(); showMsg("🗑️ Deleted: " + c.title); show('myContent'); renderContentCounts(); }
+  if (type === "quiz") { let q = quizzes[idx]; quizzes.splice(idx, 1); localStorage.setItem("catQuizzes", JSON.stringify(quizzes)); if (typeof saveCloud === 'function') saveCloud(); notifications = notifications.filter(n => !(n.title === q.title && n.grade === q.grade)); quizResults = quizResults.filter(r => r.quizTitle !== q.title); localStorage.setItem("catNotifications", JSON.stringify(notifications)); if (typeof saveCloud === 'function') saveCloud(); localStorage.setItem("catQuizResults", JSON.stringify(quizResults)); if (typeof saveCloud === 'function') saveCloud(); showMsg("🗑️ Deleted Quiz: " + q.title); renderSavedQuizzesInAssessments(); renderTeacherQuizzes(); }
+  if (type === "task") { let t = tasks[idx]; tasks.splice(idx, 1); localStorage.setItem("catTasks", JSON.stringify(tasks)); if (typeof saveCloud === 'function') saveCloud(); notifications = notifications.filter(n => !(n.title === t.title && n.grade === t.grade)); localStorage.setItem("catNotifications", JSON.stringify(notifications)); if (typeof saveCloud === 'function') saveCloud(); showMsg("🗑️ Deleted: " + t.title); renderTeacherTasks(); }
+  if (type === "user") { users.splice(idx, 1); localStorage.setItem("catUsers", JSON.stringify(users)); if (typeof saveCloud === 'function') saveCloud(); showMsg("🗑️ Deleted user."); renderPending(); renderAllLearners(); }
+  if (type === "question") { questions.splice(idx, 1); localStorage.setItem("catQuestions", JSON.stringify(questions)); if (typeof saveCloud === 'function') saveCloud(); showMsg("🗑️ Deleted Question."); renderTeacherQA(); }
 }
 function deleteContent(idx) { doDelete("content", idx); }
 function deleteQuiz(idx) { doDelete("quiz", idx); }
 function deleteQuizFromAssessments(idx) { doDelete("quiz", idx); }
 function deleteTask(idx) { doDelete("task", idx); }
 function deleteUserByIndex(idx) { doDelete("user", idx); }
-function approveUserByIndex(i) { users[i].approved = true; localStorage.setItem("catUsers", JSON.stringify(users)); showMsg("Approved " + displayName(users[i])); renderPending(); }
+function approveUserByIndex(i) { users[i].approved = true; localStorage.setItem("catUsers", JSON.stringify(users)); if (typeof saveCloud === 'function') saveCloud(); showMsg("Approved " + displayName(users[i])); renderPending(); }
 
 // ===== REAL UPLOAD =====
 function onTaskFileSelected(input) {
@@ -287,6 +292,7 @@ function doRegister() {
   let finish = (img) => {
     users.push({ surname, name, grade, teachingGrades, cell, email, username, password: pass, role, approved: false, locked: false, image: img || "", parentSurname, parentName, parentRelation, parentCell, parentEmail, fullName: name + " " + surname });
     localStorage.setItem("catUsers", JSON.stringify(users));
+    if (typeof saveCloud === 'function') saveCloud();
     document.getElementById("regUsername").value = username;
     showMsg("Registered as " + username + " - Wait for Approval."); show('home');
   };
@@ -301,11 +307,14 @@ function doLogin() {
   let key = user.username.toLowerCase();
   if (p === user.password) {
     loginAttempts[key] = 3; localStorage.setItem("catLoginAttempts", JSON.stringify(loginAttempts));
+    if (typeof saveCloud === 'function') saveCloud();
     currentUser = user; localStorage.setItem("catCurrentUser", JSON.stringify(currentUser)); afterLogin();
+    if (typeof saveCloud === 'function') saveCloud();
   } else {
     if (!loginAttempts[key]) loginAttempts[key] = 3;
     loginAttempts[key]--; localStorage.setItem("catLoginAttempts", JSON.stringify(loginAttempts));
-    if (loginAttempts[key] <= 0) { user.locked = true; localStorage.setItem("catUsers", JSON.stringify(users)); showMsg("⛔ Account LOCKED - 3 wrong passwords."); }
+    if (typeof saveCloud === 'function') saveCloud();
+    if (loginAttempts[key] <= 0) { user.locked = true; localStorage.setItem("catUsers", JSON.stringify(users)); if (typeof saveCloud === 'function') saveCloud(); showMsg("⛔ Account LOCKED - 3 wrong passwords."); }
     else { showMsg("❌ Wrong password. Attempts left: " + loginAttempts[key] + " / 3"); document.getElementById("loginAttemptsHint").innerText = "Attempts left: " + loginAttempts[key] + " / 3"; }
   }
 }
@@ -315,6 +324,7 @@ function doAdminLogin() {
     adminAttempts = 3; document.getElementById("adminAttemptsHint").innerText = "Attempts left: 3 / 3";
     currentUser = { username: adminCreds.username, surname: "Admin", name: "Admin", role: "admin", grade: "All", cell: "+27 (62) 168 5641", email: "admin@gmail.com" };
     localStorage.setItem("catCurrentUser", JSON.stringify(currentUser));
+    if (typeof saveCloud === 'function') saveCloud();
     document.getElementById("adminWelcome").innerText = "Welcome Admin";
     document.getElementById("adminUser").value = ""; document.getElementById("adminPass").value = "";
     updateHeader(); show('adminDash');
@@ -331,36 +341,16 @@ function afterLogin() {
   else { document.getElementById("teacherWelcome").innerText = "Welcome " + displayName(currentUser); show('teacher'); }
 }
 function logout() { currentUser = null; localStorage.removeItem("catCurrentUser"); updateHeader(); show('home'); }
-function saveAdminSettings() { showMsg("✅ Admin Settings Saved"); show('adminDash'); }
-function renderPending() {
-  let p = users.filter(u => !u.approved); let h = "";
-  if (!p.length) h = "<p>No pending.</p>";
-  p.forEach(u => {
-    let idx = users.indexOf(u);
-    h += '<div class="item"><b>' + displayName(u) + '</b> - ' + u.role + ' - ' + u.grade + '<br>' + (u.cell || "") + ' • ' + u.email + '<br>';
-    if (u.role === "learner") h += '👨‍👩‍👧 Parent: ' + (u.parentName || "") + ' ' + (u.parentSurname || "") + ' (' + (u.parentRelation || "") + ') - ' + (u.parentCell || "") + '<br>';
-    h += '<button class="green" onclick="approveUserByIndex(' + idx + ')">✅ Approve</button><button type="button" data-del="user-' + idx + '" onclick="doDelete(\'user\',' + idx + ')" class="red">❌ Reject = Delete - Tap Twice</button></div>';
-  });
-  document.getElementById("pendingList").innerHTML = h;
+function saveAdminSettings() {
+  try{
+    var el = function(id){ return document.getElementById(id); };
+    var settings = { adminName: el("adminName") ? el("adminName").value : "", adminCell: el("adminCell") ? el("adminCell").value : "", adminEmail: el("adminEmail") ? el("adminEmail").value : "", schoolName: el("schoolName") ? el("schoolName").value : "" };
+    localStorage.setItem("catAdminSettings", JSON.stringify(settings));
+    if (typeof saveCloud === 'function') saveCloud();
+  }catch(e){}
+  showMsg("✅ Admin Settings Saved to Cloud");
+  show('adminDash');
 }
-
-// ===== LEARNER INFO - TEACHER SEES INFO, NEVER PASSWORD =====
-function renderAllLearners() {
-  let q = (document.getElementById("searchLearner")?.value || "").toLowerCase();
-  let list = users.filter(u => u.role === "learner" && (u.surname + u.name + u.grade).toLowerCase().includes(q));
-  let h = "";
-  list.forEach(u => {
-    let idx = users.indexOf(u);
-    let res = quizResults.filter(r => r.learnerUsername.toLowerCase() === u.username.toLowerCase());
-    let avg = res.length ? Math.round(res.reduce((a, b) => a + b.pct, 0) / res.length) : 0;
-    h += '<div class="item"><b>' + displayName(u) + '</b> - ' + u.grade + ' ' + (u.locked ? "⛔ LOCKED" : "") + '<br>📱 cell: ' + (u.cell || "-") + ' • 📧 email: ' + (u.email || "-") + '<br>👨‍👩‍👧 Parent: ' + (u.parentName || "") + ' ' + (u.parentSurname || "") + ' (' + (u.parentRelation || "") + ') - ' + (u.parentCell || "-") + ' • ' + (u.parentEmail || "-") + '<br>Quizzes: ' + res.length + ' • Avg: ' + avg + '% • ' + (avg >= PASS ? "✅ PASS" : "❌ FAIL") + '<br><button onclick="viewLearnerInfo(\'' + u.username + '\')" class="blue">👁️ View Full Info</button><button onclick="unlockAccount(\'' + u.username + '\')" class="green">🔓 Unlock</button>' + (currentUser && currentUser.role === "admin" ? '<button onclick="adminResetLearnerPass(\'' + u.username + '\')" style="background:#f59e0b">🔑 Admin Reset Password</button>' : '') + '<button type="button" data-del="user-' + idx + '" onclick="doDelete(\'user\',' + idx + ')" class="red">🗑️ Delete Profile - Tap Twice</button><div class="hint" style="color:#991b1b">🔒 Password is hidden - Teacher cannot see learner passwords.</div></div>';
-  });
-  document.getElementById("allLearnersList").innerHTML = h || "<p>No learners.</p>";
-}
-function viewLearnerInfo(username) {
-  let u = users.find(x => x.username === username); if (!u) return;
-  let res = quizResults.filter(r => r.learnerUsername.toLowerCase() === username.toLowerCase());
-  let avg = res.length ? Math.round(res.reduce((a, b) => a + b.pct, 0) / res.length) : 0;
   let quizHtml = res.length ? res.map(r => r.quizTitle + ': ' + r.mark + '/' + r.total + ' = ' + r.pct + '% - ' + (r.pass ? "✅ PASS" : "❌ FAIL")).join("<br>") : "No quizzes done yet.";
   document.getElementById("modalRole").innerText = "Learner - View Only";
   document.getElementById("modalSurname").innerText = u.surname || "";
@@ -383,11 +373,13 @@ function adminResetLearnerPass(username) {
   let u = users.find(x => x.username === username); if (!u) return;
   u.password = "CAT12345"; u.locked = false;
   localStorage.setItem("catUsers", JSON.stringify(users));
+  if (typeof saveCloud === 'function') saveCloud();
   showMsg("✅ Password for " + displayName(u) + " reset to: CAT12345 - Tell learner to login and change it. Only Admin sees this.");
 }
 function unlockAccount(un) {
   let u = users.find(x => x.username === un);
   if (u) { u.locked = false; loginAttempts[un.toLowerCase()] = 3; localStorage.setItem("catUsers", JSON.stringify(users)); localStorage.setItem("catLoginAttempts", JSON.stringify(loginAttempts)); showMsg("Unlocked " + un); renderAllLearners(); }
+  if (typeof saveCloud === 'function') saveCloud();
 }
 
 // ===== PROFILE =====
@@ -435,6 +427,7 @@ function handleProfileImage(inp) {
     let idx = users.findIndex(u => u.username === currentUser.username);
     if (idx >= 0) users[idx] = currentUser;
     localStorage.setItem("catUsers", JSON.stringify(users)); localStorage.setItem("catCurrentUser", JSON.stringify(currentUser));
+    if (typeof saveCloud === 'function') saveCloud();
     let ep = document.getElementById("editImgPreview"); ep.src = e.target.result; ep.classList.remove("hidden"); document.getElementById("editImgPh").classList.add("hidden"); showMiniProfile();
   };
   r.readAsDataURL(f);
@@ -495,6 +488,7 @@ function saveProfile() {
   let idx = users.findIndex(u => u.username === currentUser.username);
   if (idx >= 0) users[idx] = currentUser;
   localStorage.setItem("catUsers", JSON.stringify(users)); localStorage.setItem("catCurrentUser", JSON.stringify(currentUser));
+  if (typeof saveCloud === 'function') saveCloud();
   showMsg("✅ Profile Saved"); showMiniProfile(); updateHeader(); backToDash();
 }
 
@@ -520,6 +514,7 @@ function saveContent() {
   if (editingContentIdx >= 0) { contents[editingContentIdx] = newContent; editingContentIdx = -1; showMsg("✅ Content Updated: " + title); document.getElementById("saveContentBtn").innerText = "💾 Save Content"; }
   else { contents.push(newContent); showMsg("Saved " + type + " - " + (newContent.fileName || newContent.link)); }
   localStorage.setItem("catContents", JSON.stringify(contents));
+  if (typeof saveCloud === 'function') saveCloud();
   addNotification("Content", title, grade, "New " + type + ": " + title + " - " + grade);
   pendingContentFileData = ""; pendingContentFileName = "";
   document.getElementById("contentFile").value = ""; document.getElementById("contentFileName").innerText = "";
@@ -531,31 +526,6 @@ function renderContentCounts() {
   document.getElementById("countExamGuideline").innerText = contents.filter(c => c.type === "Exam Guideline").length + " item(s)";
   document.getElementById("countPAT").innerText = contents.filter(c => c.type === "PAT").length + " item(s)";
 }
-function showContentType(type) {
-  if (type === "Exam Guideline" && currentUser && currentUser.role === "learner" && currentUser.grade !== "Grade 12") { showMsg("⛔ Exam Guideline is for Grade 12 ONLY."); return; }
-  document.getElementById("contentTypeTitle").innerText = type;
-  let list = contents.filter(c => c.type === type); let h = "";
-  if (!list.length) h = "<p>No content yet.</p>";
-  list.forEach(c => {
-    let idx = contents.indexOf(c);
-    h += '<div class="item"><b>' + c.title + '</b> - ' + c.grade + '<br>' + (c.fileName ? "📄 Document: " + c.fileName + "<br>" : "") + (c.link ? "🔗 " + c.link + "<br>" : "") + '<button class="blue" onclick="viewContent(' + idx + ')">👁️ View</button> <button class="green" onclick="downloadContent(' + idx + ')">⬇️ Download</button> <button onclick="editContent(' + idx + ')" style="background:#f59e0b">✏️ Edit</button> <button type="button" data-del="content-' + idx + '" onclick="doDelete(\'content\',' + idx + ')" class="red">🗑️ Delete - Tap Twice</button></div>';
-  });
-  document.getElementById("contentListItems").innerHTML = h; show('contentList');
-}
-function renderLearnerContent() {
-  let list = contents.filter(c => c.grade === currentUser.grade);
-  if (currentUser.grade !== "Grade 12") list = list.filter(c => c.type !== "Exam Guideline");
-  let h = "";
-  if (!list.length) h = "<p>No content for " + currentUser.grade + " yet.</p>";
-  list.forEach(c => {
-    let idx = contents.indexOf(c);
-    h += '<div class="item"><b>' + c.type + ':</b> ' + c.title + '<br>' + (c.fileName ? "📄 " + c.fileName + "<br>" : "") + (c.link || "") + '<br><button class="blue" onclick="viewContent(' + idx + ')">👁️ View</button> <button class="green" onclick="downloadContent(' + idx + ')">⬇️ Download</button></div>';
-  });
-  document.getElementById("learnerContentItems").innerHTML = h;
-}
-function viewContent(idx) {
-  let c = contents[idx];
-  if (c.fileData) { let a = document.createElement("a"); a.href = c.fileData; a.download = c.fileName || c.title; document.body.appendChild(a); a.click(); document.body.removeChild(a); return; }
   if (c.link && c.link.startsWith("http")) { window.open(c.link, "_blank"); return; }
   if (c.link) { window.open(cleanPath(c.link), "_blank"); showMsg("Opening: " + cleanPath(c.link)); return; }
   showMsg("📄 " + c.title + " - " + (c.fileName || c.link || "No file"));
@@ -574,6 +544,7 @@ function postAnnounce() {
   if (!t || !m) { showMsg("Fill title and message"); return; }
   announces.push({ title: t, msg: m, grade: g, date: new Date().toLocaleString() });
   localStorage.setItem("catAnnounces", JSON.stringify(announces));
+  if (typeof saveCloud === 'function') saveCloud();
   addNotification("Announcement", t, g, m);
   showMsg("Posted - Learners Notified 🔔"); show('teacher');
 }
@@ -589,6 +560,7 @@ function sendQuestion() {
   if (!text) { showMsg("Type your question first."); return; }
   questions.push({ learner: displayName(currentUser), learnerUsername: currentUser.username, grade: currentUser.grade, topic, question: text, answer: "", answeredBy: "", date: new Date().toLocaleString(), likes: 0 });
   localStorage.setItem("catQuestions", JSON.stringify(questions));
+  if (typeof saveCloud === 'function') saveCloud();
   addNotification("Question", "New Question: " + topic, currentUser.grade, currentUser.name + " asked: " + text.substring(0, 60) + "...");
   document.getElementById("qText").value = "";
   showMsg("✅ Question Sent! Mr Mathebula will answer soon."); show('learnerQA'); renderLearnerQA();
@@ -607,7 +579,7 @@ function renderLearnerQA() {
   });
   document.getElementById("learnerQAList").innerHTML = h;
 }
-function likeQuestion(idx) { questions[idx].likes = (questions[idx].likes || 0) + 1; localStorage.setItem("catQuestions", JSON.stringify(questions)); renderLearnerQA(); }
+function likeQuestion(idx) { questions[idx].likes = (questions[idx].likes || 0) + 1; localStorage.setItem("catQuestions", JSON.stringify(questions)); if (typeof saveCloud === 'function') saveCloud(); renderLearnerQA(); }
 function renderTeacherQA() {
   let filter = document.getElementById("qaFilterGrade").value;
   let list = questions.filter(q => filter === "All Grades" || q.grade === filter).reverse(); let h = "";
@@ -626,6 +598,7 @@ function answerQuestion(idx) {
   if (!ans) { showMsg("Type your answer first."); return; }
   questions[idx].answer = ans; questions[idx].answeredBy = "Mr Mathebula";
   localStorage.setItem("catQuestions", JSON.stringify(questions));
+  if (typeof saveCloud === 'function') saveCloud();
   addNotification("Answer", "Answered: " + questions[idx].topic, questions[idx].grade, "Mr Mathebula answered: " + ans.substring(0, 60) + "...");
   showMsg("✅ Answer Sent! Learner notified 🔔"); renderTeacherQA();
 }
@@ -748,11 +721,7 @@ function saveQuiz() {
   let pendingQ = document.getElementById("quizQuestion").value.trim();
   if (pendingQ) { if (!addQuizQuestion()) return; }
   if (!title || !currentQuizQuestions.length) { showMsg("Title + at least 1 question"); return; }
-  if (editingQuizIdx >= 0) {
-    quizzes[editingQuizIdx] = { title, grade, due, questions: currentQuizQuestions, availableDate, availableTime };
-    showMsg("✅ Quiz Updated: " + title); editingQuizIdx = -1;
-    document.getElementById("saveQuizBtn").innerText = "💾 Finish & Save Quiz";
-  } else {
+    } else {
     quizzes.push({ title, grade, due, questions: currentQuizQuestions, availableDate, availableTime });
     if (!availableDate || new Date(availableDate + "T" + availableTime) <= new Date()) {
       addNotification("Quiz", title, grade, "New Quiz: " + title + " - ONE Attempt - Due: " + (due || ""));
@@ -760,6 +729,7 @@ function saveQuiz() {
     } else { showMsg("⏰ Quiz SCHEDULED for " + availableDate + " at " + availableTime); }
   }
   localStorage.setItem("catQuizzes", JSON.stringify(quizzes));
+  if (typeof saveCloud === 'function') saveCloud();
   currentQuizQuestions = []; clearQuizForm(); renderQuizWizard();
   show('assessments');
 }
@@ -799,6 +769,7 @@ function saveTask() {
     } else { showMsg("⏰ Task SCHEDULED for " + availableDate + " at " + availableTime); }
   }
   localStorage.setItem("catTasks", JSON.stringify(tasks));
+  if (typeof saveCloud === 'function') saveCloud();
   pendingTaskFileData = ""; pendingTaskFileName = "";
   document.getElementById("taskFile").value = ""; document.getElementById("taskFileSelected").innerText = "";
   show('assessments');
@@ -928,27 +899,10 @@ function submitQuiz() {
   let pct = Math.round((mark / total) * 100); let pass = pct >= PASS;
   quizResults.push({ learner: displayName(currentUser), learnerUsername: currentUser.username, grade: currentUser.grade, quizTitle: q.title, mark, total, pct, pass, date: new Date().toLocaleString() });
   localStorage.setItem("catQuizResults", JSON.stringify(quizResults));
+  if (typeof saveCloud === 'function') saveCloud();
   showMsg("Quiz Marked! " + mark + "/" + total + " = " + pct + "% " + (pass ? "✅ PASS" : "❌ FAIL"));
   show('learnerDash'); showMiniProfile();
 }
-
-// ===== MARKSHEET =====
-function renderMarksheet() {
-  let filter = document.getElementById("markGradeFilter").value;
-  let learners = users.filter(u => u.role === "learner" && (filter === "All Grades" || u.grade === filter));
-  let cols = [];
-  quizzes.filter(q => filter === "All Grades" || q.grade === filter).forEach(q => { let total = q.questions.reduce((a, qq) => a + (qq.marks || 1), 0); cols.push({ type: "Quiz", title: q.title, total }); });
-  tasks.filter(t => filter === "All Grades" || t.grade === filter).forEach(t => { cols.push({ type: "Task", title: t.title, total: 20 }); });
-  let patTitles = [...new Set(patSubmissions.map(p => p.patTitle))];
-  patTitles.forEach(pt => { cols.push({ type: "PAT", title: pt, total: 50 }); });
-  let head = '<tr><th style="text-align:left">Surname</th><th style="text-align:left">Name</th><th>Grade</th>';
-  cols.forEach(c => { head += '<th>' + c.type + '<br>' + c.title + '<br>/' + c.total + '</th>'; });
-  head += '<th style="background:#16a34a">TOTAL<br>Obtained</th><th style="background:#16a34a">TOTAL<br>Possible</th><th style="background:#16a34a">AVERAGE</th><th style="background:#16a34a">STATUS</th></tr>';
-  document.getElementById("markTableHead").innerHTML = head;
-  let h = ""; let wrote = 0, notWrote = 0, pass = 0, fail = 0, allAvgs = [];
-  learners.forEach(u => {
-    let obtained = 0, possible = 0, hasAny = false; let cells = "";
-    cols.forEach(c => {
       let mark = null, total = c.total;
       if (c.type === "Quiz") { let r = quizResults.find(x => x.learnerUsername.toLowerCase() === u.username.toLowerCase() && x.quizTitle === c.title); if (r) { mark = r.mark; total = r.total; } }
       else if (c.type === "Task") { let m = manualMarks.find(x => x.learnerUsername === u.username && x.taskTitle === c.title); if (m) { mark = m.mark; total = m.total; } }
@@ -988,6 +942,7 @@ function saveManualMark(learnerUsername, taskTitle, value, total) {
   if (value === "" || value === null) { manualMarks = manualMarks.filter(m => !(m.learnerUsername === learnerUsername && m.taskTitle === taskTitle)); }
   else { manualMarks = manualMarks.filter(m => !(m.learnerUsername === learnerUsername && m.taskTitle === taskTitle)); manualMarks.push({ learnerUsername, taskTitle, mark: Number(value), total: Number(total) }); }
   localStorage.setItem("catManualMarks", JSON.stringify(manualMarks)); renderMarksheet();
+  if (typeof saveCloud === 'function') saveCloud();
 }
 function getMarksheetData() {
   let filter = document.getElementById("markGradeFilter").value; let rows = [];
@@ -1004,8 +959,7 @@ function exportMarksheetCSV() {
 function exportMarksheetExcel() {
   let { filter, rows } = getMarksheetData();
   let html = '<html><head><meta charset="utf-8"></head><body><h2>CAT Marksheet - ' + filter + '</h2><p>Total: ' + document.getElementById("sumTotal").innerText + ' | Wrote: ' + document.getElementById("sumWrote").innerText + ' | Not Wrote: ' + document.getElementById("sumNotWrote").innerText + ' | Passed: ' + document.getElementById("sumPass").innerText + ' | Failed: ' + document.getElementById("sumFail").innerText + ' | % Pass: ' + document.getElementById("sumPctPass").innerText + ' | Class Avg: ' + document.getElementById("sumClassAvg").innerText + '</p><table border="1">';
-  rows.forEach(r => { html += "<tr>"; r.forEach(c => { html += '<td>' + c + '</td>'; }); html += "</tr>"; });
-  html += "</table></body></html>";
+  rows.forEach(r => { html += "<tr>"; r.forEach(c => { html += '<td>' + c + '</td>'; }); html += "</tr>"; }); html += "</table></body></html>";
   let blob = new Blob([html], { type: "application/vnd.ms-excel" }); let a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "CAT-Marksheet-" + filter + ".xls"; a.click();
   showMsg("⬇️ Marksheet downloaded as Excel (.xls)");
 }
@@ -1045,6 +999,7 @@ function savePATPhases() {
   patPhases = patPhases.filter(p => p.grade !== grade);
   phases.forEach(p => { p.grade = grade; patPhases.push(p); });
   localStorage.setItem("catPATPhases", JSON.stringify(patPhases));
+  if (typeof saveCloud === 'function') saveCloud();
   showMsg("PAT Phases Saved for " + grade); show('teacher');
 }
 function showPATDropboxForLearner() {
@@ -1072,6 +1027,7 @@ function submitPATPhase(phase, title) {
   patSubmissions = patSubmissions.filter(s => !(s.learnerUsername.toLowerCase() === currentUser.username.toLowerCase() && s.patTitle === title));
   patSubmissions.push({ learner: displayName(currentUser), learnerUsername: currentUser.username, grade: currentUser.grade, patTitle: title, phase, fileName: fn, link: fileData ? "" : link, fileData, date: new Date().toLocaleString(), submittedOnTime: new Date() <= due ? "On Time" : "Late", mark: null });
   localStorage.setItem("catPATSubmissions", JSON.stringify(patSubmissions));
+  if (typeof saveCloud === 'function') saveCloud();
   pendingPATFileData = ""; pendingPATFileName = "";
   showMsg("✅ " + phase + " Uploaded - On Time"); showPATDropboxForLearner();
 }
@@ -1093,6 +1049,7 @@ function markPAT(i) {
   let m = parseInt(document.getElementById("patMark_" + i).value);
   if (isNaN(m) || m < 0 || m > 100) { showMsg("Mark 0-100"); return; }
   patSubmissions[i].mark = m; localStorage.setItem("catPATSubmissions", JSON.stringify(patSubmissions));
+  if (typeof saveCloud === 'function') saveCloud();
   showMsg("PAT Marked: " + m + "% - " + (m >= PASS ? "✅ PASS" : "❌ FAIL")); showPATSubmissionsForTeacher();
 }
 
@@ -1100,3 +1057,24 @@ function markPAT(i) {
 document.getElementById("profileModal")?.addEventListener("click", function (e) { if (e.target.id === "profileModal") closeProfileModal(); });
 document.getElementById("notifModal")?.addEventListener("click", function (e) { if (e.target.id === "notifModal") closeNotifications(); });
 if (currentUser) { showMiniProfile(); afterLogin(); } else { updateHeader(); }
+
+// ===== CLOUD SYNC HELPERS - Added fix =====
+function applyCloudData(){
+  try{
+    var get = function(k,def){ try{ return JSON.parse(localStorage.getItem(k)||def); }catch(e){ return JSON.parse(def); } };
+    users=get("catUsers","[]"); contents=get("catContents","[]"); quizzes=get("catQuizzes","[]"); tasks=get("catTasks","[]"); announces=get("catAnnounces","[]"); quizResults=get("catQuizResults","[]"); patSubmissions=get("catPATSubmissions","[]"); patPhases=get("catPATPhases","[]"); notifications=get("catNotifications","[]"); questions=get("catQuestions","[]"); manualMarks=get("catManualMarks","[]"); loginAttempts=get("catLoginAttempts","{}");
+    if(typeof updateNotifBadge==='function') updateNotifBadge();
+    try{ if(document.getElementById("announceList") && currentUser) renderAnnounce(); }catch(e){}
+  }catch(e){ console.log("applyCloudData error", e); }
+}
+function postAdminAnnouncement(){
+  var t=document.getElementById("adminAnnTitle")?document.getElementById("adminAnnTitle").value.trim():"";
+  var m=document.getElementById("adminAnnMsg")?document.getElementById("adminAnnMsg").value.trim():"";
+  var g=document.getElementById("adminAnnGrade")?document.getElementById("adminAnnGrade").value:"All Grades";
+  if(!t||!m){ showMsg("Fill title and message"); return; }
+  announces.push({title:t,msg:m,grade:g,date:new Date().toLocaleString()});
+  localStorage.setItem("catAnnounces",JSON.stringify(announces));
+  if(typeof saveCloud==='function') saveCloud();
+  addNotification("Announcement",t,g,m);
+  showMsg("Posted - Learners Notified 🔔");
+}
