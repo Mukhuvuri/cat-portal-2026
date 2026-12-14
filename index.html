@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAT Portal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1 id="headerTitle">💻 CAT Portal</h1><p id="headerSubtitle">Computer Applications Technology</p></header>
+<div class="wrap">
+<div id="deleteMsg" class="hidden" style="background:#fee2e2;color:#991b1b;padding:10px;border-radius:10px;text-align:center;font-weight:bold;margin-bottom:10px"></div>
+
+<div id="home" class="card">
+<h2 style="text-align:center;margin:0">Welcome to CAT Portal</h2>
+<p style="text-align:center;color:#64748b">Computer Applications Technology</p>
+<button onclick="show('register')">📝 Register</button>
+<button onclick="show('login')" class="green">🔐 Login</button>
+<button onclick="show('adminLogin')" class="grey">🛡️ Admin Login</button>
+</div>
+
+<div id="register" class="card hidden">
+<h2 style="text-align:center">📝 Register</h2>
+<label>Role:</label><select id="regRole" onchange="onRegRole()"><option value="learner">Learner</option><option value="teacher">Teacher</option></select>
+<label>Surname:</label><input id="regSurname" placeholder="e.g. Mokoena">
+<label>Name:</label><input id="regName" placeholder="e.g. Thabo / Teacher: A">
+<div id="regTeacherNote" class="hint hidden">Teacher: Surname = Mathebula, Name = A (Initial UPPERCASE). Username = Mr Mathebula A</div>
+<label>Grade:</label><select id="regGrade"><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select>
+<div id="teacherGradesBox" class="hidden" style="background:#f8fafc;padding:12px;border-radius:10px">
+<b style="font-size:13px">Which Grade(s) Do You Teach? Tick all:</b><br>
+<label style="font-weight:normal"><input type="checkbox" id="teach10" style="width:auto"> Grade 10</label>
+<label style="font-weight:normal"><input type="checkbox" id="teach11" style="width:auto"> Grade 11</label>
+<label style="font-weight:normal"><input type="checkbox" id="teach12" style="width:auto"> Grade 12</label>
+</div>
+<label>Image (Profile Photo):</label><input id="regImage" type="file" accept="image/*">
+<label>cell-phon * Compulsory:</label><input id="regCell" placeholder="+27 (62) 168 5641" oninput="formatCell(this)">
+<div class="hint" style="color:#dc2626">* Cell-phon is compulsory for all users</div>
+<label>email * Compulsory:</label><input id="regEmail" placeholder="name@gmail.com" oninput="autoEmail(this)">
+<div class="hint" style="color:#dc2626">* Email is compulsory for all users. Type @ to autofill @gmail.com</div>
+<label>Username (auto):</label><input id="regUsername" readonly>
+<label>Password:</label><input id="regPassword" type="password" placeholder="Choose password">
+<label style="font-weight:normal;font-size:13px"><input type="checkbox" onclick="togglePass('regPassword',this)" style="width:auto"> 👁️ Show password</label>
+<div id="parentBox" style="background:#fef9c3;padding:12px;border-radius:10px;margin-top:12px">
+<b>👨‍👩‍👧 Parent / Guardian Information * Compulsory for Learner</b>
+<label>Parent / Guardian Surname *:</label><input id="regParentSurname" placeholder="e.g. Mokoena">
+<label>Parent / Guardian Name *:</label><input id="regParentName" placeholder="e.g. Maria">
+<label>Relationship *:</label><select id="regParentRelation"><option>Mother</option><option>Father</option><option>Guardian</option><option>Grandmother</option><option>Grandfather</option><option>Aunt</option><option>Uncle</option><option>Other</option></select>
+<label>Parent cell-phon * Compulsory:</label><input id="regParentCell" placeholder="+27 (62) 168 5641" oninput="formatCell(this)">
+<label>Parent email:</label><input id="regParentEmail" placeholder="parent@gmail.com" oninput="autoEmail(this)">
+</div>
+<button onclick="doRegister()">✅ Register - Wait for Approval</button>
+<button class="grey" onclick="show('home')">⬅ Back</button>
+</div>
+
+<div id="login" class="card hidden">
+<h2 style="text-align:center">🔐 Login</h2>
+<label>Username:</label><input id="logUsername" placeholder="Mr Mathebula A or thabo.mokoena">
+<label>Password:</label><input id="logPassword" type="password" placeholder="Password">
+<label style="font-weight:normal;font-size:13px"><input type="checkbox" onclick="togglePass('logPassword',this)" style="width:auto"> 👁️ Show password</label>
+<div class="hint" id="loginAttemptsHint">Attempts left: 3 / 3</div>
+<button onclick="doLogin()">Login</button>
+<button class="grey" onclick="show('home')">⬅ Back</button>
+</div>
+
+<div id="adminLogin" class="card hidden">
+<h2 style="text-align:center">🛡️ Admin Login</h2>
+<p class="hint" style="text-align:center">Only for School Admin / CAT Teacher Admin.<br>Learners, use Learner Login.</p>
+<label>Admin Username:</label><input id="adminUser" placeholder="Enter Admin Username" value="">
+<label>Password:</label><input id="adminPass" type="password" placeholder="Enter Admin Password" value="">
+<label style="font-weight:normal;font-size:13px"><input type="checkbox" onclick="togglePass('adminPass',this)" style="width:auto"> 👁️ Show password</label>
+<div class="hint" id="adminAttemptsHint">Attempts left: 3 / 3</div>
+<button onclick="doAdminLogin()">Login as Admin</button>
+<button class="grey" onclick="show('home')">⬅ Back</button>
+</div>
+
+<div id="adminDash" class="hidden">
+<div class="card"><h2>🛡️ Admin Dashboard</h2><p id="adminWelcome"></p>
+<button onclick="show('adminSettings')">⚙️ Admin Settings</button>
+<button onclick="show('pendingApprovals');renderPending()">⏳ Pending Approvals</button>
+<button onclick="show('allLearners');renderAllLearners()">👥 All Learners</button>
+<button onclick="logout()" class="red">🚪 Logout</button></div>
+</div>
+
+<div id="adminSettings" class="card hidden">
+<h2>⚙️ Admin Settings</h2>
+<p class="hint">Only visible when you are ALREADY logged in as Admin.</p>
+<label>Admin Name:</label><input id="setAdminName" value="Admin">
+<label>Admin Cell:</label><input id="setAdminCell" value="+27 (62) 168 5641">
+<label>Admin Email:</label><input id="setAdminEmail" value="admin@gmail.com">
+<label>School Name:</label><input id="setSchool" value="CAT School">
+<button onclick="saveAdminSettings()" class="green">💾 Save Settings</button>
+<hr>
+<div style="background:#fee2e2;padding:12px;border-radius:10px">
+<h3 style="margin:0;color:#991b1b">🔐 Change Admin Password</h3>
+<p class="hint">Only Admin can change this. Learners cannot see this page.</p>
+<label>Current Admin Password:</label><input id="oldAdminPass" type="password" placeholder="Type current password">
+<label>New Admin Username:</label><input id="newAdminUser" placeholder="e.g. Admin">
+<label>New Admin Password (min 8 characters):</label><input id="newAdminPass" type="password" placeholder="New password">
+<label style="font-weight:normal;font-size:13px"><input type="checkbox" onclick="togglePass('newAdminPass',this)" style="width:auto"> 👁️ Show new password</label>
+<button onclick="changeAdminPassword()" class="red">🔐 Change Admin Login</button>
+<button onclick="resetAdminPasswordInside()" class="grey">↩️ Reset Admin To Default (Admin / Admin123)</button>
+<div class="hint">Use Reset only if you forgot your new password and you are already logged in as Admin.</div>
+</div>
+<button class="grey" onclick="show('adminDash')">⬅ Back</button>
+</div>
+
+<div id="pendingApprovals" class="card hidden"><h2>⏳ Pending Approvals</h2><div id="pendingList"></div><button class="grey" onclick="show('adminDash')">⬅ Back</button></div>
+<div id="allLearners" class="card hidden"><h2>👥 All Learners</h2><p class="hint" style="color:#991b1b">🔒 Passwords are hidden - Teacher cannot see learner passwords. Only Admin can reset.</p><input id="searchLearner" placeholder="Search Surname / Name / Grade" oninput="renderAllLearners()"><div id="allLearnersList"></div><button class="grey" onclick="backToDash()">⬅ Back</button></div>
+
+<div id="teacher" class="hidden">
+<div style="display:flex;align-items:center;gap:10px;background:white;padding:10px 14px;border-radius:14px;margin-bottom:12px">
+<img id="pImageT" onclick="openProfileModal()" class="smallAvatar hidden"><div id="pImagePhT" onclick="openProfileModal()" class="smallPh">Image</div>
+<div style="flex:1"><div style="font-weight:bold" id="dashNameT">Teacher</div><div style="font-size:12px;color:#64748b">🧑‍🏫 CAT Teacher • Tap photo to view profile</div></div><div onclick="showNotificationsTeacher()" style="font-size:20px;cursor:pointer">🔔</div>
+</div>
+<div class="card"><h2 style="text-align:center">🧑‍🏫 Teacher Dashboard</h2><p style="text-align:center" id="teacherWelcome"></p>
+<div class="grid">
+<button onclick="show('myContent');renderContentCounts()" style="background:#dbeafe;color:#1e40af">📁 My Content<br><small>Notes, Guide, Exam, PAT</small></button>
+<button onclick="show('announce')" style="background:#fef9c3;color:#854d0e">📢 Post Announcement<br><small>To Learners</small></button>
+<button onclick="show('assessments')" style="background:#dcfce7;color:#166534">📝 Assessments<br><small>Quiz, Homework, Assignment</small></button>
+<button onclick="show('attendance')" style="background:#fee2e2;color:#991b1b">✅ Attendance<br><small>Mark Present</small></button>
+</div>
+<button onclick="show('allLearners');renderAllLearners()" style="background:#f5f3ff;color:#5b21b6">👥 All Learners</button>
+<button onclick="show('teacherQA');renderTeacherQA()" style="background:#f59e0b">❓ Learner Questions - Answer Them</button>
+<button onclick="show('patAdmin')" style="background:#8b5cf6">💻 PAT Dropbox + Due Dates</button>
+<button onclick="logout()" class="red">🚪 Logout</button>
+</div>
+</div>
+
+<div id="learnerDash" class="hidden">
+<div style="display:flex;align-items:center;gap:10px;background:white;padding:10px 14px;border-radius:14px;margin-bottom:12px">
+<img id="pImageL" onclick="openProfileModal()" class="smallAvatar hidden" style="border-color:#0ea5e9"><div id="pImagePhL" onclick="openProfileModal()" class="smallPh" style="border-color:#0ea5e9;color:#0ea5e9">Image</div>
+<div style="flex:1"><div style="font-weight:bold" id="dashNameL">Learner</div><div style="font-size:12px;color:#64748b">👨‍🎓 Learner • Tap photo to view profile</div></div>
+<div onclick="showNotifications()" style="position:relative;cursor:pointer;font-size:22px">🔔<span id="notifCountL" class="hidden" style="position:absolute;top:-6px;right:-8px;background:#dc2626;color:white;font-size:11px;font-weight:bold;padding:2px 6px;border-radius:20px">0</span></div>
+</div>
+<div class="card"><h2 style="text-align:center">👨‍🎓 Learner Dashboard</h2><p style="text-align:center" id="learnerWelcome"></p>
+<button onclick="show('learnerContent');renderLearnerContent()">📁 My Content - Notes, Study Guide, Exam Guideline, PAT</button>
+<button onclick="show('learnerAssess');renderLearnerAssess()">📝 My Assessments - Quiz, Homework, Assignment</button>
+<button onclick="show('learnerPAT');showPATDropboxForLearner()" style="background:#8b5cf6">💻 My PAT Dropbox</button>
+<button onclick="show('askQuestion')" style="background:#f59e0b">❓ Ask Question - Ask Mr Mathebula</button>
+<button onclick="show('learnerQA');renderLearnerQA()" style="background:#fef9c3;color:#854d0e">💬 Q&A - See Questions & Answers</button>
+<button onclick="show('learnerAnnounce');renderAnnounce()">📢 Announcements</button>
+<button onclick="logout()" class="red">🚪 Logout</button>
+</div>
+</div>
+
+<div id="editProfile" class="card hidden">
+<h2 style="text-align:center">✏️ Edit Profile</h2>
+<div style="text-align:center"><img id="editImgPreview" class="avatar hidden"><div id="editImgPh" class="avatarPh">Image</div>
+<input id="editImage" type="file" accept="image/*" onchange="handleProfileImage(this)"></div>
+<label>Surname:</label><input id="editSurname"><label>Name:</label><input id="editName">
+<label>Grade:</label><input id="editGrade" readonly>
+<div id="editTeacherGrades" class="hidden" style="background:#f8fafc;padding:12px;border-radius:10px">
+<b style="font-size:13px">Grades You Teach (Tick):</b><br>
+<label style="font-weight:normal"><input type="checkbox" id="editTeach10" style="width:auto"> Grade 10</label>
+<label style="font-weight:normal"><input type="checkbox" id="editTeach11" style="width:auto"> Grade 11</label>
+<label style="font-weight:normal"><input type="checkbox" id="editTeach12" style="width:auto"> Grade 12</label>
+</div>
+<label>cell-phon * Compulsory:</label><input id="editCell" oninput="formatCell(this)">
+<label>email * Compulsory:</label><input id="editEmail" oninput="autoEmail(this)">
+<label>New Password (blank = keep old):</label><input id="editPassword" type="password">
+<label style="font-weight:normal;font-size:13px"><input type="checkbox" onclick="togglePass('editPassword',this)" style="width:auto"> 👁️ Show password</label>
+<div id="editParentBox" class="hidden" style="background:#fef9c3;padding:12px;border-radius:10px">
+<b>👨‍👩‍👧 Parent / Guardian</b>
+<label>Parent Surname *:</label><input id="editParentSurname">
+<label>Parent Name *:</label><input id="editParentName">
+<label>Relationship:</label><select id="editParentRelation"><option>Mother</option><option>Father</option><option>Guardian</option><option>Grandmother</option><option>Grandfather</option><option>Aunt</option><option>Uncle</option><option>Other</option></select>
+<label>Parent cell-phon *:</label><input id="editParentCell" oninput="formatCell(this)">
+<label>Parent email:</label><input id="editParentEmail" oninput="autoEmail(this)">
+</div>
+<button onclick="saveProfile()" class="green">💾 Save Profile</button>
+<button class="grey" onclick="backToDash()">⬅ Back</button>
+</div>
+
+<div id="myContent" class="card hidden">
+<h2 style="text-align:center">📁 My Content</h2>
+<button onclick="showContentType('Notes')" style="background:#dbeafe;color:#1e40af;text-align:left">📝 Notes - All Grades <div id="countNotes"></div></button>
+<button onclick="showContentType('Study Guide')" style="background:#dcfce7;color:#166534;text-align:left">📖 Study Guide - All Grades <div id="countStudyGuide"></div></button>
+<button onclick="showContentType('Exam Guideline')" style="background:#fef3c7;color:#92400e;text-align:left">📋 Exam Guideline - Grade 12 ONLY <div id="countExamGuideline"></div></button>
+<button onclick="showContentType('PAT')" style="background:#f5f3ff;color:#5b21b6;text-align:left;border:2px solid #8b5cf6">💻 PAT - All Grades (10,11,12) <div id="countPAT"></div></button>
+<button onclick="show('addContent')">➕ Add Content</button>
+<button class="grey" onclick="show('teacher')">⬅ Back</button>
+</div>
+
+<div id="addContent" class="card hidden">
+<h2>➕ Add Content</h2>
+<label>Content Type:</label><select id="contentType" onchange="onContentTypeChange()"><option>Notes</option><option>Study Guide</option><option>Exam Guideline</option><option>PAT</option></select>
+<label>Grade:</label><select id="contentGrade"><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select>
+<div id="grade12Warning" class="hidden" style="color:#dc2626;font-size:13px">⚠️ Exam Guideline is for Grade 12 ONLY. Grade forced to Grade 12.</div>
+<label>Title:</label><input id="contentTitle" placeholder="e.g. Chapter 1 - Hardware">
+<label>📄 Choose Document To Upload (Real Upload):</label>
+<input id="contentFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" onchange="onContentFileSelected(this)">
+<div id="contentFileName" style="font-size:13px;color:#16a34a"></div>
+<div class="hint">✅ Choose file → Save → Learner can download it directly. No typing path needed. Best for files under 4MB.</div>
+<label>OR Folder Path / Drive Link (for big files over 4MB):</label>
+<input id="contentLink" placeholder="e.g. Notes/Chapter-1.pdf OR https://drive.google.com/...">
+<button id="saveContentBtn" onclick="saveContent()" class="green">💾 Save Content</button>
+<button class="grey" onclick="editingContentIdx=-1;show('myContent')">⬅ Back - Cancel Edit</button>
+</div>
+
+<div id="contentList" class="card hidden"><h2 id="contentTypeTitle"></h2><div id="contentListItems"></div><button class="grey" onclick="show('myContent')">⬅ Back</button></div>
+<div id="learnerContent" class="card hidden"><h2>📁 My Content - Learner</h2><div id="learnerContentItems"></div><button class="grey" onclick="show('learnerDash')">⬅ Back</button></div>
+
+<div id="announce" class="card hidden">
+<h2>📢 Post Announcement</h2><label>Title:</label><input id="annTitle"><label>Message:</label><textarea id="annMsg" rows="3"></textarea>
+<label>To Grade:</label><select id="annGrade"><option>All Grades</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select>
+<button onclick="postAnnounce()" class="green">📢 Post</button><button class="grey" onclick="show('teacher')">⬅ Back</button>
+</div>
+<div id="learnerAnnounce" class="card hidden"><h2>📢 Announcements</h2><div id="announceList"></div><button class="grey" onclick="show('learnerDash')">⬅ Back</button></div>
+
+<div id="askQuestion" class="card hidden">
+<h2>❓ Ask Question</h2>
+<p class="hint">Ask Mr Mathebula. All learners in your Grade will see the answer.</p>
+<label>Subject / Topic:</label><select id="qTopic"><option>Hardware</option><option>Software</option><option>Internet</option><option>Word</option><option>Excel</option><option>PowerPoint</option><option>Access / Database</option><option>PAT</option><option>Other</option></select>
+<label>Your Question:</label><textarea id="qText" rows="4" placeholder="e.g. Sir, what is RAM? I don't understand..."></textarea>
+<button onclick="sendQuestion()" class="green">📩 Send Question To Teacher</button>
+<button class="grey" onclick="show('learnerDash')">⬅ Back</button>
+</div>
+<div id="learnerQA" class="card hidden"><h2>💬 Questions & Answers - <span id="qaGradeLabel"></span></h2><div id="learnerQAList"></div><button onclick="show('askQuestion')">❓ Ask New Question</button><button class="grey" onclick="show('learnerDash')">⬅ Back</button></div>
+<div id="teacherQA" class="card hidden"><h2>❓ Learner Questions</h2><p class="hint">Answer here. Learner will get 🔔 notification.</p><label>Filter by Grade:</label><select id="qaFilterGrade" onchange="renderTeacherQA()"><option>All Grades</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select><div id="teacherQAList"></div><button class="grey" onclick="show('teacher')">⬅ Back</button></div>
+
+<div id="assessments" class="card hidden">
+<h2>📝 Assessments</h2>
+<p style="font-size:13px;color:#64748b;text-align:center">Quiz = ONE Attempt • Marked By System</p>
+<button onclick="show('createQuiz');editingQuizIdx=-1;currentQuizQuestions=[];clearQuizForm();renderQuizWizard();document.getElementById('saveQuizBtn').innerText='💾 Finish & Save Quiz'" style="background:#f59e0b">📝 Create Quiz - MCQ, True/False, Match, One Word</button>
+<button onclick="show('createTask')">✏️ Create Homework / Assignment</button>
+<button onclick="show('teacherTasks');renderTeacherTasks()" style="background:#dc2626">🗑️ My Uploaded Tasks - View + Delete</button>
+<button onclick="show('patTeacher');showPATSubmissionsForTeacher()" style="background:#8b5cf6">💻 PAT Submissions - View + Mark</button>
+<button onclick="show('marksheet');renderMarksheet()" style="background:#16a34a">📊 Marksheet - Spreadsheet</button>
+<div style="background:#fff7ed;padding:12px;border-radius:10px;margin-top:12px;border:2px solid #f59e0b">
+<h3 style="margin:0">📝 Saved Quizzes (<span id="savedQuizCount">0</span>)</h3>
+<p class="hint">All quizzes you saved. Tap Edit to fix, Delete twice to delete - NO popup.</p>
+<div id="savedQuizzesInAssessments"></div>
+</div>
+<button class="grey" onclick="show('teacher')">⬅ Back</button>
+</div>
+
+<div id="teacherTasks" class="card hidden"><h2>🗑️ My Uploaded Tasks</h2><p class="hint">Homework + Assignment you uploaded. Tap Edit to fix, Delete twice to delete.</p><div id="teacherTasksList"></div><button class="grey" onclick="show('assessments')">⬅ Back</button></div>
+<div id="teacherQuizzes" class="card hidden"><h2>🗑️ My Quizzes</h2><div id="teacherQuizzesList"></div><button class="grey" onclick="show('assessments')">⬅ Back</button></div>
+
+<div id="createQuiz" class="card hidden">
+<h2>📝 Create Quiz - Auto Marked By System</h2>
+<label>Quiz Title:</label><input id="quizTitle" placeholder="e.g. Hardware Quiz 1">
+<label>Grade:</label><select id="quizGrade"><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select>
+<label>Due Date:</label><input id="quizDue" type="date">
+<label>📅 Available From Date (Schedule Date):</label><input id="quizAvailableDate" type="date">
+<label>🕐 Available From Time:</label><input id="quizAvailableTime" type="time" value="08:00">
+<div class="hint" style="background:#fef9c3;padding:8px;border-radius:8px">⏰ <b>Schedule Date:</b> Leave EMPTY = Learners see it NOW.<br>Set a date = Learners see it ONLY from that date/time.</div>
+<hr>
+<div style="background:#eef2ff;padding:10px;border-radius:10px;margin:10px 0">
+<b id="quizWizardTitle">📝 Question 1</b>
+<div id="quizWizardProgress" style="font-size:13px;color:#4f46e5">0 question(s) saved yet - Fill Q1 below</div>
+<div id="quizWizardDots" style="font-size:20px;letter-spacing:4px">○</div>
+</div>
+<label>Question Type:</label><select id="quizQType" onchange="onQuizTypeChange()"><option value="MCQ">🔘 Multiple Choice</option><option value="TrueFalse">✅ True or False</option><option value="Match">🔗 Match Column</option><option value="OneWord">✏️ One Word</option></select>
+<label>Question:</label><input id="quizQuestion">
+<div id="mcqOptions"><label>A:</label><input id="optA"><label>B:</label><input id="optB"><label>C:</label><input id="optC"><label>D:</label><input id="optD"><label>Correct:</label><select id="mcqCorrect"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+<div id="tfOptions" class="hidden"><label>Correct:</label><select id="tfCorrect"><option>True</option><option>False</option></select></div>
+<div id="matchOptions" class="hidden">
+<p style="font-size:13px;color:#64748b">Question on top, Two Columns below. A = Description, B = Option.</p>
+<div style="display:flex;gap:10px">
+<div style="flex:1;background:#dbeafe;padding:10px;border-radius:10px"><b style="color:#1e40af">COLUMN A - Description</b><label>A1 - Description:</label><input id="matchA1" placeholder="e.g. Shortcut for Copy"><label>A2 - Description:</label><input id="matchA2" placeholder="e.g. Shortcut for Paste"><label>A3 - Description:</label><input id="matchA3" placeholder="e.g. Shortcut for Cut"></div>
+<div style="flex:1;background:#dcfce7;padding:10px;border-radius:10px"><b style="color:#166534">COLUMN B - Option</b><label>B1 - Option:</label><input id="matchB1" placeholder="e.g. Ctrl+C"><label>B2 - Option:</label><input id="matchB2" placeholder="e.g. Ctrl+V"><label>B3 - Option:</label><input id="matchB3" placeholder="e.g. Ctrl+X"></div>
+</div>
+<div class="hint">A1 matches B1, A2 matches B2, A3 matches B3. System shuffles B for learners.</div>
+</div>
+<div id="oneWordOptions" class="hidden"><label>Correct Answer (ONE Word):</label><input id="oneWordCorrect" placeholder="e.g. Hardware"></div>
+<div style="display:flex;gap:8px">
+<button onclick="prevQuestion()" class="grey" style="flex:1">⬅ Previous</button>
+<button onclick="nextQuestion()" style="flex:2;background:#4f46e5">Next Question ➡️</button>
+</div>
+<div class="hint" style="text-align:center">Next = Save this question + Open NEW blank section for next question</div>
+<div id="quizAddedList" style="margin-top:12px"></div>
+<div id="quizQPreview" class="hint"></div>
+<button id="saveQuizBtn" onclick="saveQuiz()" class="green">💾 Finish & Save Quiz</button>
+<button class="grey" onclick="editingQuizIdx=-1;show('assessments')">⬅ Back - Cancel Edit</button>
+</div>
+
+<div id="createTask" class="card hidden">
+<h2>✏️ Create Homework / Assignment</h2><label>Type:</label><select id="taskType"><option>Homework</option><option>Assignment</option></select>
+<label>Title:</label><input id="taskTitle"><label>Grade:</label><select id="taskGrade"><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select>
+<label>Due Date:</label><input id="taskDue" type="date">
+<label>📅 Available From Date (Schedule Date):</label><input id="taskAvailableDate" type="date">
+<label>🕐 Available From Time:</label><input id="taskAvailableTime" type="time" value="08:00">
+<div class="hint" style="background:#fef9c3;padding:8px;border-radius:8px">⏰ <b>Schedule Date:</b> Leave EMPTY = Available NOW.<br>Set a date = Task is locked until that date/time.</div>
+<label>How Do You Want To Give Homework?</label><select id="taskMethod" onchange="onTaskMethodChange()"><option value="type">✍️ Type Homework Here</option><option value="upload">📄 Upload Document - Choose File</option><option value="link">🔗 Paste Drive Link / Folder Path</option></select>
+<div id="typeHomeworkBox"><label>✍️ Type The Homework Here:</label><textarea id="taskTyped" rows="8" placeholder="Type the full homework here..."></textarea></div>
+<div id="uploadHomeworkBox" class="hidden">
+<label>📄 Choose Document To Upload:</label>
+<input id="taskFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.jpg,.png" onchange="onTaskFileSelected(this)">
+<div id="taskFileSelected" style="font-size:13px;color:#16a34a;font-weight:bold"></div>
+<div class="hint">✅ Pick the real file from your laptop/phone. No need to type any path. Best for files under 4MB.</div>
+<label style="font-size:12px;color:#64748b">OR Folder Path (optional, for big files):</label>
+<input id="taskFileNameInput" placeholder="e.g. Assignment/Assignment-1.pdf">
+</div>
+<div id="linkHomeworkBox" class="hidden"><label>🔗 Paste Drive Link / Folder Path:</label><input id="taskDriveLink" placeholder="https://drive.google.com/... OR Assignment/Assignment-1.pdf"></div>
+<label>Short Instructions (optional):</label><input id="taskLink" placeholder="e.g. Do Q1-Q5, Due Friday">
+<button id="saveTaskBtn" onclick="saveTask()" class="green">💾 Save</button><button class="grey" onclick="editingTaskIdx=-1;show('assessments')">⬅ Back - Cancel Edit</button>
+</div>
+
+<div id="learnerAssess" class="card hidden"><h2>📝 My Assessments</h2><p class="hint" style="text-align:center">Quiz = ONE Attempt • Marked By System</p><div id="learnerAssessItems"></div><button class="grey" onclick="show('learnerDash')">⬅ Back</button></div>
+<div id="takeQuiz" class="card hidden"><h2 id="takeQuizTitle"></h2><div id="takeQuizQs"></div><button onclick="submitQuiz()" class="green">✅ Submit Quiz - ONE Attempt</button></div>
+
+<div id="marksheet" class="card hidden">
+<h2>📊 Marksheet - Spreadsheet</h2>
+<label>Filter by Grade:</label><select id="markGradeFilter" onchange="renderMarksheet()"><option>All Grades</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0;text-align:center">
+<div style="background:#dbeafe;padding:10px;border-radius:10px"><b style="font-size:20px" id="sumTotal">0</b><br><small>Total Learners</small></div>
+<div style="background:#dcfce7;padding:10px;border-radius:10px"><b style="font-size:20px" id="sumWrote">0</b><br><small>✅ Wrote</small></div>
+<div style="background:#fee2e2;padding:10px;border-radius:10px"><b style="font-size:20px" id="sumNotWrote">0</b><br><small>⛔ Not Wrote</small></div>
+<div style="background:#dcfce7;padding:10px;border-radius:10px"><b style="font-size:20px" id="sumPass">0</b><br><small>✅ Passed</small></div>
+<div style="background:#fee2e2;padding:10px;border-radius:10px"><b style="font-size:20px" id="sumFail">0</b><br><small>❌ Failed</small></div>
+<div style="background:#fef9c3;padding:10px;border-radius:10px"><b style="font-size:20px" id="sumPctPass">0%</b><br><small>% Pass</small></div>
+</div>
+<div style="background:#f8fafc;padding:10px;border-radius:10px;font-size:13px"><b>Class Average:</b> <span id="sumClassAvg">0%</span> • <b>Highest:</b> <span id="sumHighest">0%</span> • <b>Lowest:</b> <span id="sumLowest">0%</span></div>
+<p class="hint">↔️ Scroll table left/right. Type Homework marks directly in the boxes. Quiz + PAT marks are auto-filled. - = Not Wrote.</p>
+<div style="overflow-x:auto;border:1px solid #cbd5e1;border-radius:10px">
+<table id="markTable" style="width:100%;border-collapse:collapse;font-size:12px;min-width:600px">
+<thead id="markTableHead"></thead>
+<tbody id="marksheetList"></tbody>
+</table>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+<button onclick="exportMarksheetPDF()" style="background:#dc2626">📄 Download as PDF</button>
+<button onclick="exportMarksheetCSV()" class="green">📊 Download as CSV (Excel)</button>
+<button onclick="exportMarksheetExcel()" style="background:#16a34a">📗 Download as Excel (.xls)</button>
+<button onclick="exportMarksheetTXT()" style="background:#64748b">📝 Download as TXT</button>
+</div>
+<button onclick="printMarksheet()" style="background:#0ea5e9">🖨️ Print Marksheet</button>
+<button class="grey" onclick="show('assessments')">⬅ Back</button>
+</div>
+
+<div id="attendance" class="card hidden"><h2>✅ Attendance</h2><label>Date:</label><input id="attDate" type="date"><label>Grade:</label><select id="attGrade"><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select><div id="attList"></div><button onclick="saveAttendance()" class="green">💾 Save Attendance</button><button class="grey" onclick="show('teacher')">⬅ Back</button></div>
+
+<div id="patAdmin" class="card hidden">
+<h2>💻 PAT Phases + Due Dates</h2><label>Grade:</label><select id="patGrade"><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select>
+<label>Phase 1 Title:</label><input id="patP1Title" value="Phase 1 - Research"><label>Phase 1 Due:</label><input id="patP1Due" type="date"><label>Phase 1 Time:</label><input id="patP1Time" type="time" value="23:59">
+<label>Phase 2 Title:</label><input id="patP2Title" value="Phase 2 - Database & Report"><label>Phase 2 Due:</label><input id="patP2Due" type="date"><label>Phase 2 Time:</label><input id="patP2Time" type="time" value="23:59">
+<label>Phase 3 Title:</label><input id="patP3Title" value="Phase 3 - Final Product"><label>Phase 3 Due:</label><input id="patP3Due" type="date"><label>Phase 3 Time:</label><input id="patP3Time" type="time" value="23:59">
+<button onclick="savePATPhases()" class="purple">💾 Save PAT Phases</button><button class="grey" onclick="show('teacher')">⬅ Back</button>
+</div>
+<div id="patTeacher" class="card hidden"><h2>💻 PAT Submissions</h2><div id="patTeacherList"></div><button class="grey" onclick="show('assessments')">⬅ Back</button></div>
+<div id="learnerPAT" class="card hidden"><h2>💻 My PAT Dropbox</h2><div id="patDropboxList"></div><button class="grey" onclick="show('learnerDash')">⬅ Back</button></div>
+
+<div id="notifModal" class="hidden" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:99;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px 16px">
+<div style="background:white;width:100%;max-width:400px;border-radius:16px;padding:16px"><h3 style="margin:0">🔔 Notifications</h3><div id="notifList" style="margin-top:10px"></div><button onclick="markAllRead()" class="green">✅ Mark All As Read</button><button onclick="closeNotifications()" class="grey">✖️ Close</button></div>
+</div>
+
+<div id="profileModal" class="hidden" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px">
+<div style="background:white;width:100%;max-width:400px;border-radius:16px;overflow:hidden">
+<div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);padding:20px 16px;text-align:center">
+<h3 style="margin:0;color:white">Profile</h3><p id="modalRole" style="margin:2px 0 10px;color:white;font-size:13px">Teacher</p>
+<img id="modalImage" class="avatar hidden"><div id="modalImagePh" class="avatarPh">Image</div>
+</div>
+<div style="padding:16px">
+<div style="background:#f8fafc;padding:12px;border-radius:10px"><div><b>Surname:</b> <span id="modalSurname"></span></div><div><b>Name:</b> <span id="modalName"></span></div><div><b>Grade:</b> <span id="modalGrade"></span></div></div>
+<div style="background:#f8fafc;padding:12px;border-radius:10px;margin-top:8px"><div><b>cell-phon:</b> <span id="modalCell"></span></div><div><b>email:</b> <span id="modalEmail"></span></div></div>
+<div id="modalParentBox" class="hidden" style="background:#fef9c3;padding:12px;border-radius:10px;margin-top:8px"><b>👨‍👩‍👧 Parent / Guardian</b><div><b>Name:</b> <span id="modalParentName"></span> (<span id="modalParentRelation"></span>)</div><div><b>cell-phon:</b> <span id="modalParentCell"></span></div><div><b>email:</b> <span id="modalParentEmail"></span></div></div>
+<div id="modalStats" style="font-size:12px;color:#64748b;text-align:center;margin-top:8px"></div>
+<button id="profileEditBtn" onclick="closeProfileModal();openEditProfileFromBtn()" style="background:#4f46e5">✏️ Edit Profile</button>
+<button onclick="closeProfileModal()" class="grey">✖️ Close</button>
+</div>
+</div>
+</div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

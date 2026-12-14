@@ -1,0 +1,21 @@
+Expected results for the database queries (Question 3)
+
+qryGrade12Tech – 4 records (sorted by Surname ascending):
+  Samkelo Buthelezi – Lehurutshe Secondary School – Technology
+  Kamogelo Matlou – Sir Thomas High School – Technology
+  Lesego Modise – Sir Thomas High School – Technology
+  Ruben Nel – Sir Thomas High School – Technology
+
+qrySirSchools – 12 records (School Like "Sir*")
+  V001 Lesego Modise – Sir Thomas High School
+  V002 Tshepo Mokgosi – Sir David Academy
+  V006 Daniel Erasmus – Sir Thomas High School
+  V007 Boitumelo Seboni – Sir David Academy
+  V011 Rethabile Masilo – Sir Thomas High School
+  V012 Ethan Swart – Sir David Academy
+  V016 Ruben Nel – Sir Thomas High School
+  V017 Naledi Mokoena – Sir David Academy
+  V021 Itumeleng Mosiane – Sir Thomas High School
+  V022 Liam Oosthuizen – Sir David Academy
+  V026 Kamogelo Matlou – Sir Thomas High School
+  V027 Ruth Hendricks – Sir David Academy
