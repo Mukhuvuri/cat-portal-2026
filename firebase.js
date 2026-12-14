@@ -1,11 +1,11 @@
 // firebase.js - Shared Database for CAT Portal
 const firebaseConfig = {
-  apiKey: "AIzaSyCxcc0uS4R7JDvs9dcc4YGGkrqKtkdVRJE",
-  authDomain: "cat-portal-b263e.firebaseapp.com",
-  projectId: "cat-portal-b263e",
-  storageBucket: "cat-portal-b263e.firebasestorage.app",
-  messagingSenderId: "192981012448",
-  appId: "1:192981012448:web:3cbec32fbedb1f55bda585"
+  apiKey: "AIzaSyDHzCtyxLR6D_yVk6VfqCHWvMuPea_8X_k",
+  authDomain: "cat-portal-2026.firebaseapp.com",
+  projectId: "cat-portal-2026",
+  storageBucket: "cat-portal-2026.firebasestorage.app",
+  messagingSenderId: "627812890993",
+  appId: "1:627812890993:web:007e36424ca7d3a134ded0"
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
